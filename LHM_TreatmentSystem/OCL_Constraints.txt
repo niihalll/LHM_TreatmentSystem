@@ -1,0 +1,71 @@
+LHM TREATMENT SYSTEM
+OBJECT CONSTRAINT LANGUAGE (OCL) RULES
+
+1. INVARIANTS
+
+Context: TreatmentCourse
+
+inv EstimatedCostNonNegative:
+self.estimatedCost >= 0
+
+inv FinalCostNonNegative:
+self.finalCost >= 0
+
+inv PatientRequired:
+not self.patient.oclIsUndefined()
+
+inv CompletedCourseHasCompletionDate:
+self.status = 'Completed'
+implies not self.completionDate.oclIsUndefined()
+
+inv ActiveCourseHasNoCompletionDate:
+self.status = 'Active'
+implies self.completionDate.oclIsUndefined()
+
+inv CompletedCourseHasPractitioner:
+self.status = 'Completed'
+implies not self.practitioner.oclIsUndefined()
+
+
+2. PRECONDITIONS AND POSTCONDITIONS
+
+Context: TreatmentCourse::completeCourse(finalCost: Real)
+
+pre CourseMustBeActive:
+self.status = 'Active'
+
+pre FinalCostMustBeNonNegative:
+finalCost >= 0
+
+post CourseStatusUpdated:
+self.status = 'Completed'
+
+post FinalCostRecorded:
+self.finalCost = finalCost
+
+post CompletionDateRecorded:
+not self.completionDate.oclIsUndefined()
+
+
+Context: TreatmentCourse::cancelCourse()
+
+pre CourseMustBeActive:
+self.status = 'Active'
+
+post CourseCancelled:
+self.status = 'Cancelled'
+
+
+3. ASSOCIATIONS AND MULTIPLICITIES
+
+Patient to TreatmentCourse:
+One Patient can have zero or many TreatmentCourses (1 to 0..*).
+
+Practitioner to TreatmentCourse:
+One Practitioner can be assigned to zero or many TreatmentCourses (1 to 0..*).
+
+TreatmentCourse to Patient:
+Each TreatmentCourse must be associated with exactly one Patient (1).
+
+TreatmentCourse to Practitioner:
+Each TreatmentCourse can have zero or one Practitioner (0..1).
